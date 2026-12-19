@@ -1,19 +1,24 @@
-const { getUser } = require('../service/auth');
+const { getUser } = require("../service/auth");
 
 async function restrctToLoggedinUserOnly(req, res, next) {
-  const userId = req.cookies?.uid;
-  if (!userId) return res.redirect('/login');
+  
+  console.log(req.headers);
 
-  const user = getUser(userId);
-  if (!user) return res.redirect('/login');
+  if (!userId) return res.redirect("/login");
+  const token = userId.split('Bearer ')[1];
+  const user = getUser(token);
+
+  if (!user) return res.redirect("/login");
 
   req.user = user;
   next();
 }
 
 async function checkAuth(req, res, next) {
-  const userId = req.cookies?.uid;
-  const user = getUser(userId);
+  console.log(req.headers);
+  const userId = req.headers['authorization'];
+  const token = userId.split('Bearer ')[1];
+  const user = getUser(token);
   req.user = user;
   next();
 }

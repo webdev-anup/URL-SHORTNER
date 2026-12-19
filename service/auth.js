@@ -8,7 +8,7 @@ function setUser(user) {
       email: user.email,
     },
     secret,
-  );
+  );k
 }
 
 function getUser(token) {
