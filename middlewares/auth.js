@@ -1,29 +1,25 @@
 const { getUser } = require("../service/auth");
 
-async function restrctToLoggedinUserOnly(req, res, next) {
-  
-  console.log(req.headers);
+function checkForAuthentication(req, res, next) {
+  const token = req.cookies?.token;
+  req.user = null;
 
-  if (!userId) return res.redirect("/login");
-  const token = userId.split('Bearer ')[1];
-  const user = getUser(token);
+  if (!token) return next();
 
-  if (!user) return res.redirect("/login");
-
-  req.user = user;
-  next();
+  req.user = getUser(token);
+  return next();
 }
 
-async function checkAuth(req, res, next) {
-  console.log(req.headers);
-  const userId = req.headers['authorization'];
-  const token = userId.split('Bearer ')[1];
-  const user = getUser(token);
-  req.user = user;
-  next();
+function restrictTo(roles) {
+  return (req, res, next) => {
+    if (!req.user) return res.redirect("/login");
+    if (!roles.includes(req.user.role)) return res.end("Unauthorized");
+
+    return next();
+  };
 }
 
 module.exports = {
-  restrctToLoggedinUserOnly,
-  checkAuth,
+  checkForAuthentication,
+  restrictTo,
 };
