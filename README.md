@@ -296,7 +296,7 @@ Stores shortened URL information:
 BSc Information Technology Student | Aspiring Full Stack Developer
 
 - GitHub: [@webdev-anup](https://github.com/webdev-anup)
-- LinkedIn: [Add your LinkedIn profile](https://www.linkedin.com/in/anup-patwa-8b91b8372/)
+- LinkedIn: [LinkedIn profile](https://www.linkedin.com/in/anup-patwa-8b91b8372/)
 
 ---
 
