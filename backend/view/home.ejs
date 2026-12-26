@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <style>
+        body {
+            font-family: Segoe UI, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 6px 12px;
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+</head>
+
+<body>
+    <h1>URL Shortener</h1>
+
+    <% if (locals.id) { %>
+        <p>URL Generated: <a href="/<%= locals.id %>">http://localhost:8001/<%= locals.id %></a></p>
+    <% } %>
+
+    <div>
+        <form method="POST" action="/url">
+            <label>Enter your URL:</label>
+            <input type="text" name="url" id="redirectURL" placeholder="www.example.com" required>
+            <button type="submit">Generate Short URL</button>
+        </form>
+    </div>
+
+    <% if (locals.urls && urls.length > 0) { %>
+        <table border="1">
+            <tr>
+                <th>Short ID</th>
+                <th>Redirect URL</th>
+                <th>Clicks</th>
+            </tr>
+            <% urls.forEach(function(url) { %>
+                <tr>
+                    <td><a href="/<%= url.shortId %>"><%= url.shortId %></a></td>
+                    <td><%= url.redirectURL %></td>
+                    <td><%= url.visitHistory.length %></td>
+                </tr>
+            <% }) %>
+        </table>
+    <% } %>
+</body>
+
+</html>
