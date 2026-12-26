@@ -1,148 +1,154 @@
-# 🔗 URL Shortener
-
-A simple and user-friendly URL Shortener application built using **Node.js, Express.js, MongoDB, and EJS**.
-
-This project allows users to convert long URLs into short, shareable links. It also includes user authentication, JWT-based authorization, cookie management, and URL click analytics.
-
-## 🚀 Features
-
-- **URL Shortening:** Convert long URLs into unique short links.
-- **User Authentication:** User signup and login functionality.
-- **JWT Authentication:** Secure token-based authentication.
-- **Cookie Management:** Store authentication tokens using browser cookies.
-- **MongoDB Integration:** Store user details and shortened URLs.
-- **Click Analytics:** Track the number of visits for each shortened URL.
-- **User-specific URLs:** Users can view their own generated URLs.
-- **URL Redirection:** Redirect users to the original website using short links.
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Backend framework |
-| MongoDB | NoSQL database |
-| Mongoose | MongoDB object modeling |
-| EJS | Server-side templating |
-| JWT | User authentication |
-| Cookie-parser | Cookie handling |
-| ShortID | Unique short ID generation |
-
-## 📁 Project Structure
-
-```text
+# URL Shortener
+ 
+A full-stack URL shortener built with Node.js, Express, MongoDB and EJS. Users can sign up, log in, create short links, and track how many times each link is clicked. Admins can view every link created on the platform.
+ 
+## Features
+ 
+- Sign up and log in with JWT authentication stored in an HTTP cookie
+- Role-based access control (`NORMAL` and `ADMIN`)
+- Generate short URLs with unique IDs (`shortid`)
+- Redirect from the short URL to the original URL
+- Click tracking with a timestamp for every visit
+- Dashboard showing each user's own links and click counts
+- Admin page listing all links from all users
+- Analytics API for the total clicks of any short URL
+ 
+## Tech Stack
+ 
+| Layer | Technology |
+| --- | --- |
+| Runtime | Node.js |
+| Framework | Express 5 |
+| Database | MongoDB with Mongoose |
+| Auth | JSON Web Tokens, cookie-parser |
+| Views | EJS |
+| Dev tools | nodemon |
+ 
+## Project Structure
+ 
+```
 SHORT-URL/
-│
 ├── constrollers/
-│   ├── url.js
-│   └── user.js
-│
+│   ├── url.js            # create short URL, analytics
+│   └── user.js           # signup, login
 ├── middlewares/
-│   └── auth.js
-│
+│   └── auth.js           # checkForAuthentication, restrictTo
 ├── models/
 │   ├── url.js
 │   └── user.js
-│
 ├── routes/
-│   ├── staticRouter.js
-│   ├── url.js
-│   └── user.js
-│
+│   ├── staticRouter.js   # pages: /, /login, /signup, /admin/urls
+│   ├── url.js            # /url
+│   └── user.js           # /user
 ├── service/
-│   └── auth.js
-│
+│   └── auth.js           # JWT sign and verify
 ├── view/
 │   ├── home.ejs
 │   ├── login.ejs
-│   └── signup.ejs
-│
-├── connect.js
-├── index.js
-├── package.json
-└── README.md
+│   ├── signup.ejs
+│   └── admin.ejs
+├── connect.js            # MongoDB connection
+└── index.js              # app entry point
 ```
-
-## ⚙️ Installation & Setup
-
-### 1. Clone the Repository
-
+ 
+## Getting Started
+ 
+### Prerequisites
+ 
+- Node.js 18 or newer
+- MongoDB running locally on `mongodb://localhost:27017`
+ 
+### Installation
+ 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-### 2. Navigate to the Project Directory
-
-```bash
-cd SHORT-URL
-```
-
-### 3. Install Dependencies
-
-```bash
+git clone https://github.com/webdev-anup/URL-SHORTNER.git
+cd URL-SHORTNER
 npm install
-```
-
-### 4. Start MongoDB
-
-Make sure your MongoDB server is running locally.
-
-The project currently uses:
-
-```text
-mongodb://localhost:27017/short-url
-```
-
-### 5. Start the Application
-
-```bash
 npm start
 ```
-
-The server will start at:
-
-```text
-http://localhost:8001
+ 
+The server starts on **http://localhost:8001**.
+ 
+### Environment Variables
+ 
+Set a JWT secret instead of relying on the development default:
+ 
 ```
-
-## 🔄 How It Works
-
-1. A user creates an account and logs in.
-2. The application generates a JWT token and stores it in a browser cookie.
-3. The authenticated user enters a long URL.
-4. The backend generates a unique short ID.
-5. The original URL and short ID are stored in MongoDB.
-6. When someone visits the short link, the application records the visit and redirects them to the original URL.
-7. Users can check click analytics for their shortened URLs.
-
-## 📌 API Routes
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/user` | User signup |
-| POST | `/user/login` | User login |
-| GET | `/` | Home dashboard |
-| POST | `/url` | Generate a short URL |
-| GET | `/url/analytics/:shortId` | Get URL analytics |
-| GET | `/:shortId` | Redirect to original URL |
-
-## 📊 Future Improvements
-
-- Password hashing using bcrypt.
-- Environment variable configuration.
-- Improved UI and responsive design.
-- Custom short URL support.
-- URL expiration functionality.
-- Enhanced analytics dashboard.
-
-## 👨‍💻 Author
-
+JWT_SECRET=your_long_random_secret
+```
+ 
+Never commit your `.env` file. It is already listed in `.gitignore`.
+ 
+## Usage
+ 
+1. Open `http://localhost:8001/signup` and create an account.
+2. Log in at `http://localhost:8001/login`.
+3. On the home page, enter a URL and click **Generate Short URL**.
+4. Open the generated short link to be redirected to the original site.
+ 
+### Making a user an admin
+ 
+Open `mongosh` and run:
+ 
+```js
+use short-url
+db.users.updateOne(
+  { email: "your@email.com" },
+  { $set: { role: "ADMIN" } }
+)
+```
+ 
+Log in again so the new role is added to your token. Then visit `http://localhost:8001/admin/urls`.
+ 
+## Routes
+ 
+### Pages
+ 
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| GET | `/signup` | Public | Signup form |
+| GET | `/login` | Public | Login form |
+| GET | `/` | NORMAL, ADMIN | Dashboard with your links |
+| GET | `/admin/urls` | ADMIN | All links from all users |
+ 
+### API
+ 
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/user` | Public | Create an account |
+| POST | `/user/login` | Public | Log in and set the auth cookie |
+| POST | `/url` | NORMAL, ADMIN | Create a short URL (`url` in the body) |
+| GET | `/url/analytics/:shortId` | NORMAL, ADMIN | Total clicks and visit history |
+| GET | `/:shortId` | Public | Redirect to the original URL |
+ 
+Example analytics response:
+ 
+```json
+{
+  "totalClick": 3,
+  "analytics": [
+    { "timestamp": 1766712345678 },
+    { "timestamp": 1766712399999 },
+    { "timestamp": 1766712444444 }
+  ]
+}
+```
+ 
+## Data Models
+ 
+**User**: `name`, `email` (unique), `password`, `role` (default `NORMAL`)
+ 
+**URL**: `shortId` (unique), `redirectURL`, `visitHistory[{ timestamp }]`, `createdBy` (user id)
+ 
+## Planned Improvements
+ 
+- Hash passwords with bcrypt
+- Add a logout route
+- Validate URLs and add `https://` automatically
+- Deploy with MongoDB Atlas
+ 
+## Author
+ 
 **Anup Patwa**
-
-- GitHub: [webdev-anup](https://github.com/webdev-anup)
-
----
-
-⭐ If you find this project useful, consider giving it a star!
-
-**Built with ❤️ using Node.js and MongoDB.**
+GitHub: [@webdev-anup](https://github.com/webdev-anup)
+ 
